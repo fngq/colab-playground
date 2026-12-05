@@ -202,12 +202,28 @@ mod tests {
             "colab-playground-x86_64-unknown-linux-gnu.tar.gz"
         );
         assert_eq!(
+            asset_name("aarch64-unknown-linux-gnu", Platform::Linux),
+            "colab-playground-aarch64-unknown-linux-gnu.tar.gz"
+        );
+        assert_eq!(
             asset_name("aarch64-apple-darwin", Platform::MacOs),
             "colab-playground-aarch64-apple-darwin.zip"
         );
         assert_eq!(
+            asset_name("x86_64-apple-darwin", Platform::MacOs),
+            "colab-playground-x86_64-apple-darwin.zip"
+        );
+        assert_eq!(
             archive_root("aarch64-apple-darwin"),
             "colab-playground-aarch64-apple-darwin"
+        );
+        assert_eq!(
+            archive_root("x86_64-apple-darwin"),
+            "colab-playground-x86_64-apple-darwin"
+        );
+        assert_eq!(
+            archive_root("aarch64-unknown-linux-gnu"),
+            "colab-playground-aarch64-unknown-linux-gnu"
         );
     }
 

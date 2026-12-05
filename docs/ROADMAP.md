@@ -102,7 +102,7 @@ implementation of the `Backend` trait beside the CLI one and the mock.
   Windows would need an Authenticode certificate or a signing service and a `signtool` step; macOS
   needs a paid Apple Developer ID, signing with the hardened runtime, notarisation with `notarytool`
   and stapling. The keys would live in Actions secrets.
-- Downloads for more targets: Windows and Linux on Arm64, macOS on Intel.
+- Downloads for more targets: Windows on Arm64.
 - A plugin index (discover and update plugins from inside the app).
 - Native-Windows CLI support (without WSL), ADC / gcloud authentication.
 - Operating sessions on a non-active account without switching (a per-operation account lock,

@@ -61,11 +61,16 @@ jobs:
         include:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
-          # The oldest Ubuntu runner: the binary needs the glibc it was built against or newer
+          # The oldest Ubuntu runners: the binary needs the glibc it was built against or newer
           # (Ubuntu 22.04: glibc 2.35). Keep the requirement in docs/USAGE.md in step.
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-22.04
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-22.04-arm
           - target: aarch64-apple-darwin
+            os: macos-latest
+          # Cross-compiled on Apple silicon with Xcode's universal macOS SDK.
+          - target: x86_64-apple-darwin
             os: macos-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -216,7 +221,13 @@ jobs:
           </plist>
           PLIST
           plutil -lint "$app/Contents/Info.plist"
-          lipo -archs "$app/Contents/MacOS/colab-playground"
+          archs=$(lipo -archs "$app/Contents/MacOS/colab-playground")
+          echo "$archs"
+          expected_arch=$([ "$BUILD_TARGET" = "aarch64-apple-darwin" ] && echo arm64 || echo x86_64)
+          if [ "$archs" != "$expected_arch" ]; then
+            echo "::error::Expected $expected_arch binary for $BUILD_TARGET, got: $archs"
+            exit 1
+          fi
           # Ad-hoc signature (no Apple Developer ID, not notarised): Apple silicon runs only
           # signed code, and the signature seals Info.plist and the icon.
           codesign --force --sign - "$app"
@@ -257,8 +268,8 @@ jobs:
         run: |
           ls -l
           count=$(find . -maxdepth 1 -type f -name 'colab-playground-*' | wc -l)
-          if [ "$count" -ne 3 ]; then
-            echo "::error::Expected 3 files, found $count"
+          if [ "$count" -ne 5 ]; then
+            echo "::error::Expected 5 files, found $count"
             exit 1
           fi
           sha256sum colab-playground-* > SHA256SUMS
@@ -357,8 +368,8 @@ jobs:
           ls -l
           sha256sum -c SHA256SUMS
           count=$(find . -maxdepth 1 -type f | wc -l)
-          if [ "$count" -ne 5 ]; then
-            echo "::error::Expected 3 files, SHA256SUMS and SHA256SUMS.sig, found $count files"
+          if [ "$count" -ne 7 ]; then
+            echo "::error::Expected 5 files, SHA256SUMS and SHA256SUMS.sig, found $count files"
             exit 1
           fi
           if [ ! -s SHA256SUMS.sig ]; then
