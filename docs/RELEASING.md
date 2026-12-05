@@ -34,7 +34,7 @@ The pieces:
 4. That push runs Release again. release-please tags the squash commit `vX.Y.Z` and creates the
    GitHub release as a **draft**, with the changelog entry as its notes.
 5. In the same run, **Package** builds the downloads on Windows, Linux and macOS, writes
-   `SHA256SUMS`, signs it, attaches all five files to the draft and only then publishes it. A
+   `SHA256SUMS`, signs it, attaches all seven files to the draft and only then publishes it. A
    draft is hidden from visitors and is never the "latest" release, so the app's update check
    (which reads the latest release) never sees a release whose downloads are missing.
 
@@ -44,8 +44,10 @@ The pieces:
 | --- | --- | --- |
 | `colab-playground-x86_64-pc-windows-msvc.exe` | Windows x64 | The program itself |
 | `colab-playground-x86_64-unknown-linux-gnu.tar.gz` | Linux x64 | A folder `colab-playground-x86_64-unknown-linux-gnu` with `colab-playground`, `LICENSE`, `README.md` and `share` (the launcher entry and the icon) |
+| `colab-playground-aarch64-unknown-linux-gnu.tar.gz` | Linux Arm64 | A folder `colab-playground-aarch64-unknown-linux-gnu` with `colab-playground`, `LICENSE`, `README.md` and `share` (the launcher entry and the icon) |
 | `colab-playground-aarch64-apple-darwin.zip` | macOS, Apple silicon | A folder `colab-playground-aarch64-apple-darwin` with `Colab Playground.app`, `LICENSE`, `README.md` |
-| `SHA256SUMS` | All | The SHA-256 of the three files above |
+| `colab-playground-x86_64-apple-darwin.zip` | macOS, Intel | A folder `colab-playground-x86_64-apple-darwin` with `Colab Playground.app`, `LICENSE`, `README.md` |
+| `SHA256SUMS` | All | The SHA-256 of the five files above |
 | `SHA256SUMS.sig` | All | The signature of `SHA256SUMS` ([The update signature](#the-update-signature)) |
 
 There are no installers ([ROADMAP.md](ROADMAP.md#platform-and-distribution)). The binary needs no
@@ -63,7 +65,7 @@ does, and what Package checks before anything is attached:
 - **Linux: a `.tar.gz`.** HTTP carries no file permissions, so a binary downloaded on its own
   through a browser is saved without its executable bit; tar stores the mode, and the job fails if
   the binary in the archive is not `rwxr-xr-x`. It is built on the oldest Ubuntu runner GitHub
-  offers (`ubuntu-22.04`) so it runs on as many distributions as possible; the resulting requirement
+  offers (`ubuntu-22.04` and `ubuntu-22.04-arm`) so it runs on as many distributions as possible; the resulting requirement
   is stated in [USAGE.md](USAGE.md#install-a-release). When that runner is retired, move to the
   oldest one left and update the requirement there. `share` holds the launcher entry,
   [`assets/linux/colab-playground.desktop`](../assets/linux/colab-playground.desktop), and the icon
@@ -78,8 +80,9 @@ does, and what Package checks before anything is attached:
   `io.github.scarletkc.colab-playground`, version from Cargo, copyright line from `LICENSE`), the
   binary, and [`assets/icon/icon.icns`](../assets/icon/icon.icns). It is ad-hoc signed (Apple
   silicon runs only signed code) but has no Developer ID and is not notarised, so the first launch
-  needs the steps in USAGE.md. The zip is made with `ditto`, and the job unzips it again and
-  verifies the signature.
+  needs the steps in USAGE.md. The Intel binary is cross-compiled on `macos-latest`, and `lipo`
+  checks that each bundle carries only its target architecture. The zip is made with `ditto`, and
+  the job unzips it again and verifies the signature.
 - Each build job reads the version from Cargo metadata, for the macOS bundle. On a release it
   also checks that the tag is `v` plus that version, so a release whose `Cargo.toml` was not
   bumped is never built.
@@ -325,7 +328,7 @@ on it without approval.
   after changing `[profile.release]`, which the path filter does not cover.
 
 A dry run runs the same build, archive and check steps as a release; it does not sign, and the last
-job (attach and publish) is skipped. Its artifacts are the three downloads and `SHA256SUMS` exactly
+job (attach and publish) is skipped. Its artifacts are the five downloads and `SHA256SUMS` exactly
 as a release would get them; download them from the run's summary page.
 
 ## When a build fails after the release exists

@@ -14,17 +14,19 @@ stay where they are (see [Where things are stored](#where-things-are-stored)).
 - **Windows x64:** `colab-playground-x86_64-pc-windows-msvc.exe` is the whole app; run it. It is
   not code-signed, so SmartScreen may say "Windows protected your PC": click **More info**, then
   **Run anyway**.
-- **Linux x64:** unpack `colab-playground-x86_64-unknown-linux-gnu.tar.gz` (`tar -xzf <file>`) and
-  run `colab-playground` in the folder it creates, or
+- **Linux (x64 or Arm64):** unpack `colab-playground-x86_64-unknown-linux-gnu.tar.gz` or
+  `colab-playground-aarch64-unknown-linux-gnu.tar.gz` (`tar -xzf <file>`) and run `colab-playground`
+  in the folder it creates, or
   [add it to the applications menu](#add-it-to-the-applications-menu-on-linux). It needs glibc
   2.35 or newer (for example Ubuntu 22.04 or Debian 12 and later) and libraries a desktop
   installation already has: libxcb, libxkbcommon and libxkbcommon-x11.
-- **macOS 11 or later on Apple silicon:** unzip `colab-playground-aarch64-apple-darwin.zip` and
-  move `Colab Playground.app` to Applications (opened where it was unzipped, it cannot update
-  itself). It is not notarised by Apple, so macOS refuses the first launch: try to open it once,
-  then open System Settings → Privacy & Security and, under Security, click **Open Anyway**
-  (offered for about an hour after the attempt) and enter your login password. After that it opens
-  normally.
+- **macOS 11 or later (Apple silicon or Intel):** unzip
+  `colab-playground-aarch64-apple-darwin.zip` (Apple silicon) or
+  `colab-playground-x86_64-apple-darwin.zip` (Intel) and move `Colab Playground.app` to Applications
+  (opened where it was unzipped, it cannot update itself). It is not notarised by Apple, so macOS
+  refuses the first launch: try to open it once, then open System Settings → Privacy & Security and,
+  under Security, click **Open Anyway** (offered for about an hour after the attempt) and enter your
+  login password. After that it opens normally.
 - `SHA256SUMS` in the same release lists the SHA-256 of each file; compare it with the output of
   `sha256sum <file>` (Linux), `shasum -a 256 <file>` (macOS) or `Get-FileHash <file>` (PowerShell).
   `SHA256SUMS.sig` is the project's signature of that list, which the app checks before it
@@ -53,7 +55,8 @@ sed -i "s|^Exec=.*|Exec=\"$PWD/colab-playground\"|" "$data/applications/colab-pl
 - A folder downloaded before the launcher entry was added has no `share`, even once it has
   updated itself: an update replaces the program and the documents beside it, and adds nothing.
   Take `share` from the latest release's archive, in the folder:
-  `tar -xzf <file> --strip-components=1 colab-playground-x86_64-unknown-linux-gnu/share`.
+  `tar -xzf <file> --strip-components=1 colab-playground-<target>/share` (for example
+  `colab-playground-x86_64-unknown-linux-gnu/share`).
 - To remove the entry and the icons, with `data` set as above:
   `rm "$data/applications/colab-playground.desktop" "$data"/icons/hicolor/*/apps/colab-playground.png`.
 
